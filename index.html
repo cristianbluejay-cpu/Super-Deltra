@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Super Deltra</title>
 <style>
   @font-face { font-family:'Determination'; src:url('determination-font.ttf') format('truetype'); }
@@ -71,6 +72,120 @@
   #wrap:fullscreen { background:#000; align-items:center; max-width:none; }
   #wrap:fullscreen canvas { margin:0; border:none; max-width:none; width:min(100vw, 166.667vh); height:auto; }
   #wrap:fullscreen #fsBtn { top:8px; }
+  #mobileShopBack { display:none; }
+  body.mobile-device #wrap.shop-active #mobileShopBack {
+    display:block; position:absolute; top:12px; left:12px; z-index:4; min-height:40px;
+    padding:8px 12px; border:2px solid #ffe899; border-radius:8px;
+    color:#fff; background:rgba(42,20,78,.94); font:14px Determination, monospace;
+  }
+  #mobileControls { display:none; }
+  body.mobile-device #mobileControls {
+    position:absolute; inset:0; z-index:3; pointer-events:none; user-select:none;
+    -webkit-user-select:none; touch-action:none;
+  }
+  body.mobile-device #mobileControls.game-active { display:block; }
+  #mobileJoystick {
+    position:absolute; left:max(12px, env(safe-area-inset-left)); bottom:max(12px, env(safe-area-inset-bottom));
+    width:108px; height:108px; box-sizing:border-box; border:3px solid rgba(220,180,255,.78);
+    border-radius:50%; background:rgba(22,10,44,.62); box-shadow:inset 0 0 0 5px rgba(122,60,255,.28);
+    pointer-events:auto; touch-action:none;
+  }
+  #mobileJoystick::before, #mobileJoystick::after {
+    content:""; position:absolute; background:rgba(220,180,255,.28); pointer-events:none;
+  }
+  #mobileJoystick::before { width:2px; height:70%; left:calc(50% - 1px); top:15%; }
+  #mobileJoystick::after { height:2px; width:70%; top:calc(50% - 1px); left:15%; }
+  #mobileJoystickKnob {
+    position:absolute; width:44px; height:44px; left:50%; top:50%; transform:translate(-50%,-50%);
+    border:2px solid #fff; border-radius:50%; background:rgba(151,94,255,.88);
+    box-shadow:0 0 12px rgba(196,122,255,.8); pointer-events:none;
+  }
+  #mobileActions {
+    position:absolute; right:max(12px, env(safe-area-inset-right)); bottom:max(12px, env(safe-area-inset-bottom));
+    display:grid; grid-template-columns:repeat(2, 52px); gap:7px; pointer-events:auto;
+  }
+  .mobile-action, #mobileStop {
+    display:flex; align-items:center; justify-content:center; box-sizing:border-box;
+    padding:4px; border:2px solid #d7a5ff; border-radius:50%; color:#fff;
+    background:rgba(42,20,78,.86); box-shadow:0 0 10px rgba(122,60,255,.55);
+    font:12px Determination, monospace; text-shadow:1px 1px #000;
+    -webkit-tap-highlight-color:transparent; touch-action:none; user-select:none;
+  }
+  .mobile-action { width:52px; height:52px; pointer-events:auto; }
+  .mobile-action:active, .mobile-action.pressed, #mobileStop:active { background:rgba(122,60,255,.96); }
+  #mobileStop {
+    position:absolute; top:8px; right:48px; width:54px; height:34px; border-radius:8px;
+    border-color:#ff9cbd; background:rgba(82,18,48,.9); pointer-events:auto;
+  }
+  #mobileSuper {
+    position:absolute; top:50px; right:max(12px, env(safe-area-inset-right)); pointer-events:auto;
+  }
+  #wrap:fullscreen #mobileStop { top:8px; }
+  #wrap:fullscreen #mobileJoystick, #wrap:fullscreen #mobileActions {
+    bottom:max(18px, env(safe-area-inset-bottom));
+  }
+  @media (max-width: 380px) {
+    #mobileJoystick { width:94px; height:94px; }
+    #mobileActions { grid-template-columns:repeat(2, 46px); gap:5px; }
+    .mobile-action { width:46px; height:46px; font-size:11px; }
+  }
+  #mobileMenu { display:none; }
+  body.mobile-device #wrap.menu-hidden { display:none; }
+  body.mobile-device #mobileMenu.is-active {
+    box-sizing:border-box; display:flex; flex-direction:column; align-items:center;
+    width:100%; min-height:100vh; min-height:100svh; padding:
+      max(14px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    background:radial-gradient(ellipse at top, #291249, #090611 72%);
+    color:#fff; -webkit-overflow-scrolling:touch;
+  }
+  .mobile-menu-inner { width:min(760px, 100%); margin:0 auto; }
+  .mobile-menu-title {
+    margin:0 0 6px; color:#f3d4ff; font-size:clamp(28px, 8vw, 44px);
+    letter-spacing:3px; text-align:center; text-shadow:2px 2px #000, 0 0 14px #9a5bff;
+  }
+  .mobile-menu-subtitle { margin:0 0 16px; color:#c5b5ff; text-align:center; font-size:14px; }
+  .mobile-menu-modes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+  .mobile-menu button, .mobile-menu select {
+    box-sizing:border-box; min-height:48px; width:100%; padding:10px 12px;
+    border:2px solid #7a3cff; border-radius:10px; background:#160d29; color:#fff;
+    font:16px Determination, monospace; touch-action:manipulation;
+  }
+  .mobile-menu button { cursor:pointer; background:#35205b; }
+  .mobile-menu button.selected { border-color:#ffe899; background:#5b2fc4; box-shadow:0 0 12px rgba(196,122,255,.5); }
+  .mobile-menu button:disabled, .mobile-menu select:disabled { opacity:.55; }
+  .mobile-character-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+  .mobile-character-card, .mobile-menu-settings {
+    min-width:0; padding:12px; border:2px solid #7a3cff; border-radius:12px;
+    background:rgba(18,10,32,.94); box-shadow:0 8px 22px rgba(0,0,0,.32);
+  }
+  .mobile-character-card h2, .mobile-setting-label {
+    display:block; margin:0 0 8px; color:#7ef7ff; font-size:14px; letter-spacing:1px;
+  }
+  .mobile-character-card img {
+    display:block; width:100%; height:clamp(145px, 38vw, 230px); margin:0 auto 8px;
+    object-fit:contain; image-rendering:auto;
+  }
+  .mobile-character-trait {
+    min-height:2.6em; margin:8px 0 0; color:#e4d8ff; font-size:12px; line-height:1.3;
+  }
+  .mobile-menu-settings { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:12px; }
+  .mobile-setting { min-width:0; }
+  .mobile-menu-settings select { min-height:44px; padding:8px; font-size:14px; }
+  .mobile-menu-settings [hidden], .mobile-character-card[hidden] { display:none; }
+  .mobile-settings-details { margin-top:10px; padding:10px 12px; border:1px solid #7a3cff; border-radius:10px; background:rgba(18,10,32,.9); }
+  .mobile-settings-details summary { padding:4px 0; color:#ffe899; font-size:14px; cursor:pointer; }
+  .mobile-check-row { display:flex; align-items:center; gap:8px; margin-top:10px; color:#e4d8ff; }
+  .mobile-check-row input { width:22px; height:22px; accent-color:#9a5bff; }
+  .mobile-menu-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:14px 0 4px; }
+  .mobile-menu-actions #mobileStart { min-height:58px; grid-column:1 / -1; border-color:#ffe899; background:#5b2fc4; font-size:20px; }
+  .mobile-menu-actions #mobileTutorial { grid-column:1 / -1; }
+  .mobile-menu-status { min-height:1.3em; margin:10px 0 0; color:#ffe899; text-align:center; font-size:12px; }
+  @media (max-width: 360px) {
+    body.mobile-device #mobileMenu.is-active { padding-right:10px; padding-left:10px; }
+    .mobile-character-grid { gap:8px; }
+    .mobile-character-card, .mobile-menu-settings { padding:9px; }
+    .mobile-menu button, .mobile-menu select { padding:8px; font-size:14px; }
+  }
   .friend-panel {
     width:min(700px, 96vw); box-sizing:border-box; margin:16px auto 0; padding:16px;
     border:3px solid #7a3cff; background:linear-gradient(180deg, rgba(32,17,60,.96), rgba(15,8,27,.96));
@@ -105,7 +220,78 @@
 <div id="wrap">
 <canvas id="c" width="1000" height="600"></canvas>
 <button id="fsBtn" title="Fullscreen" aria-label="Fullscreen">⛶</button>
+<button id="mobileShopBack" type="button">BACK TO MENU</button>
+<div id="mobileControls" aria-label="Touch battle controls">
+  <button id="mobileStop" type="button" aria-label="Stop battle and return to menu">STOP</button>
+  <button id="mobileSuper" class="mobile-action" type="button" data-mobile-action="super" aria-label="Super">SUPER</button>
+  <div id="mobileJoystick" role="group" aria-label="Movement joystick">
+    <span id="mobileJoystickKnob"></span>
+  </div>
+  <div id="mobileActions">
+    <button class="mobile-action" type="button" data-mobile-action="block" aria-label="Block">BLOCK</button>
+    <button class="mobile-action" type="button" data-mobile-action="dash" aria-label="Dash">DASH</button>
+    <button class="mobile-action" type="button" data-mobile-action="hit" aria-label="Hit">HIT</button>
+  </div>
 </div>
+</div>
+
+<section id="mobileMenu" class="mobile-menu" aria-label="Mobile game menu">
+  <div class="mobile-menu-inner">
+    <h1 class="mobile-menu-title">SUPER DELTRA</h1>
+    <p class="mobile-menu-subtitle">Choose your fighter and game mode</p>
+    <div class="mobile-menu-modes" role="group" aria-label="Game mode">
+      <button id="mobileFreePlay" type="button">FREE PLAY</button>
+      <button id="mobileStoryMode" type="button">STORY MODE</button>
+    </div>
+    <div class="mobile-character-grid">
+      <article class="mobile-character-card">
+        <h2>YOUR CHARACTER</h2>
+        <img id="mobilePlayerPortrait" alt="">
+        <select id="mobilePlayerCharacter" aria-label="Your character"></select>
+        <p id="mobilePlayerTrait" class="mobile-character-trait"></p>
+      </article>
+      <article id="mobileEnemyCard" class="mobile-character-card">
+        <h2>ENEMY CHARACTER</h2>
+        <img id="mobileEnemyPortrait" alt="">
+        <select id="mobileEnemyCharacter" aria-label="Enemy character"></select>
+        <p id="mobileEnemyTrait" class="mobile-character-trait"></p>
+      </article>
+    </div>
+    <div class="mobile-menu-settings">
+      <label class="mobile-setting" for="mobileDifficulty">
+        <span class="mobile-setting-label" id="mobileDifficultyLabel">DIFFICULTY</span>
+        <select id="mobileDifficulty"></select>
+      </label>
+      <label class="mobile-setting" for="mobileEnemyCount">
+        <span class="mobile-setting-label">ENEMY BOTS</span>
+        <select id="mobileEnemyCount"></select>
+      </label>
+      <label class="mobile-setting" for="mobileTeammateCount">
+        <span class="mobile-setting-label">TEAMMATES</span>
+        <select id="mobileTeammateCount"></select>
+      </label>
+      <label class="mobile-setting" for="mobileMapSize">
+        <span class="mobile-setting-label">MAP SIZE</span>
+        <select id="mobileMapSize"></select>
+      </label>
+    </div>
+    <details class="mobile-settings-details">
+      <summary>MORE MATCH SETTINGS</summary>
+      <label class="mobile-setting" for="mobileLives">
+        <span class="mobile-setting-label">LIVES</span>
+        <select id="mobileLives"></select>
+      </label>
+      <label class="mobile-check-row"><input id="mobilePowerups" type="checkbox"> POWER-UPS</label>
+      <label class="mobile-check-row"><input id="mobileMusic" type="checkbox"> MUSIC</label>
+    </details>
+    <div class="mobile-menu-actions">
+      <button id="mobileStart" type="button">START FIGHT</button>
+      <button id="mobileTutorial" type="button">TUTORIAL</button>
+      <button id="mobileShop" type="button">SHOP</button>
+    </div>
+    <p id="mobileMenuStatus" class="mobile-menu-status" role="status" aria-live="polite"></p>
+  </div>
+</section>
 
 <section class="settings-panel" aria-label="Game settings">
   <label class="setting" for="fieldOfView">
@@ -128,7 +314,7 @@
 
 <section class="friend-panel" aria-label="Play with a friend">
   <h2>PLAY WITH A FRIEND</h2>
-  <p>Host a match and share the room code. Your friend joins as a teammate from another device. Choose 0 ENEMY BOTS in the game menu for a friend-only match; the host picks the settings and the friend uses the game’s keyboard controls.</p>
+  <p>Host a match and share the room code. Your friend joins as a teammate from another device. Choose 0 ENEMY BOTS in the game menu for a friend-only match; the host picks the settings and the friend can use keyboard or mobile touch controls.</p>
   <div class="friend-row">
     <input id="friendCode" maxlength="6" autocomplete="off" placeholder="ROOM CODE" aria-label="Room code">
     <button id="createFriendRoom" type="button">CREATE ROOM</button>
@@ -1211,6 +1397,34 @@ function stopGameMusic() {
   gameMusic.pause();
   menuMusic.pause();
 }
+function enterBattleFullscreen() {
+  if (document.fullscreenElement || !mobileGameWrap.requestFullscreen) return;
+  try {
+    const request = mobileGameWrap.requestFullscreen();
+    if (request && typeof request.catch === 'function') {
+      request.catch(error => {
+        if (error.name === 'NotAllowedError') {
+          console.info('Automatic fullscreen was blocked; use the fullscreen button to enter battle fullscreen.');
+        } else {
+          console.error('Could not enter fullscreen for battle:', error);
+        }
+      });
+    }
+  } catch (error) {
+    console.error('Could not enter fullscreen for battle:', error);
+  }
+}
+function exitBattleFullscreen() {
+  if (document.fullscreenElement !== mobileGameWrap) return;
+  try {
+    const request = document.exitFullscreen();
+    if (request && typeof request.catch === 'function') {
+      request.catch(error => console.error('Could not exit battle fullscreen:', error));
+    }
+  } catch (error) {
+    console.error('Could not exit battle fullscreen:', error);
+  }
+}
 function startMatch() {
   if (onlineSession && onlineSession.role === 'guest' && !applyingNetworkSnapshot) {
     setFriendStatus('Waiting for the host to start the match.');
@@ -1257,6 +1471,9 @@ function startMatch() {
   reset();
   over = false;
   state = 'game';
+  mobileMenu.classList.remove('is-active');
+  mobileGameWrap.classList.remove('menu-hidden');
+  enterBattleFullscreen();
   countdownFrames = 3 * 60 + 45;
   for (const key in keys) delete keys[key];
   if (sel.music) startGameMusic();
@@ -1570,6 +1787,7 @@ function updateTutorial() {
     if (t.fade > 150) {
       endTutorial();
       state = 'menu';
+      exitBattleFullscreen();
       if (sel.music) startMenuMusic();
       else stopGameMusic();
     }
@@ -1809,6 +2027,7 @@ function restoreFriendSnapshot(data) {
   if (onlineSession && onlineSession.role === 'guest' && data && !data.started) {
     if (state === 'game') {
       state = 'menu';
+      exitBattleFullscreen();
       stopGameMusic();
       if (sel.music) startMenuMusic();
       setFriendStatus('The host returned to the menu.');
@@ -1931,6 +2150,7 @@ function joinFriendRoom() {
       if (onlineSession !== session) return;
       closeOnlineSession();
       state = 'menu';
+      exitBattleFullscreen();
       stopGameMusic();
       reset();
       setFriendStatus('The host closed the room.');
@@ -2517,6 +2737,254 @@ function screenToGameWorld(x, y) {
   };
 }
 const ARROW_KEYS = { arrowleft:'a', arrowright:'d', arrowup:'w', arrowdown:'s' };
+const mobileControls = document.getElementById('mobileControls');
+const mobileMenu = document.getElementById('mobileMenu');
+const mobileGameWrap = document.getElementById('wrap');
+const mobileJoystick = document.getElementById('mobileJoystick');
+const mobileJoystickKnob = document.getElementById('mobileJoystickKnob');
+const mobileTouchAvailable = 'ontouchstart' in window || navigator.maxTouchPoints > 0
+  || matchMedia('(pointer: coarse)').matches;
+document.body.classList.toggle('mobile-device', mobileTouchAvailable);
+const mobilePlayerSelect = document.getElementById('mobilePlayerCharacter');
+const mobileEnemySelect = document.getElementById('mobileEnemyCharacter');
+const mobileDifficultySelect = document.getElementById('mobileDifficulty');
+const mobileEnemyCountSelect = document.getElementById('mobileEnemyCount');
+const mobileTeammateCountSelect = document.getElementById('mobileTeammateCount');
+const mobileMapSizeSelect = document.getElementById('mobileMapSize');
+const mobileLivesSelect = document.getElementById('mobileLives');
+let mobileMenuCharacterCount = -1;
+function fillMobileMenuSelect(select, options) {
+  select.replaceChildren();
+  for (const optionData of options) {
+    const option = document.createElement('option');
+    option.value = String(optionData.value);
+    option.textContent = optionData.label;
+    select.append(option);
+  }
+}
+function syncMobileMenu() {
+  const menuActive = mobileTouchAvailable && state === 'menu' && !shopOpen;
+  mobileMenu.classList.toggle('is-active', menuActive);
+  mobileGameWrap.classList.toggle('menu-hidden', menuActive);
+  mobileGameWrap.classList.toggle('shop-active', mobileTouchAvailable && state === 'menu' && shopOpen);
+  if (state !== 'menu' || !mobileTouchAvailable || shopOpen) return;
+  if (mobileMenuCharacterCount !== CHARS.length) {
+    const characters = CHARS.map((character, index) => ({
+      value:index, label:character.name + (character.unlockRequired && !isCharacterUnlocked(character) ? ' (LOCKED)' : ''),
+    }));
+    fillMobileMenuSelect(mobilePlayerSelect, characters);
+    fillMobileMenuSelect(mobileEnemySelect, characters);
+    fillMobileMenuSelect(mobileDifficultySelect, LEVELS.map((level, index) => ({ value:index, label:level.name })));
+    fillMobileMenuSelect(mobileEnemyCountSelect, [0,1,2,3,4].map(count => ({ value:count, label:String(count) })));
+    fillMobileMenuSelect(mobileTeammateCountSelect, [0,1,2,3,4].map(count => ({ value:count, label:String(count) })));
+    fillMobileMenuSelect(mobileMapSizeSelect, MAP_SIZES.map((size, index) => ({ value:index, label:size.name })));
+    fillMobileMenuSelect(mobileLivesSelect, [2,3,4,5,6].map(lives => ({ value:lives, label:String(lives) })));
+    mobileMenuCharacterCount = CHARS.length;
+  }
+  for (const select of [mobilePlayerSelect, mobileEnemySelect]) {
+    Array.from(select.options).forEach((option, index) => {
+      option.disabled = !!CHARS[index].unlockRequired && !isCharacterUnlocked(CHARS[index]);
+    });
+  }
+  const syncValue = (select, value) => {
+    if (document.activeElement !== select) select.value = String(value);
+  };
+  const player = CHARS[sel.p], enemy = CHARS[sel.e[sel.botSlot]];
+  syncValue(mobilePlayerSelect, sel.p);
+  syncValue(mobileEnemySelect, sel.e[sel.botSlot]);
+  syncValue(mobileDifficultySelect, sel.lvl);
+  syncValue(mobileEnemyCountSelect, sel.bots);
+  syncValue(mobileTeammateCountSelect, sel.teammates);
+  syncValue(mobileMapSizeSelect, sel.mapSize);
+  syncValue(mobileLivesSelect, sel.lives);
+  const playerPortrait = document.getElementById('mobilePlayerPortrait');
+  const playerTrait = Array.isArray(player.trait) ? player.trait.join(' / ') : player.trait || '';
+  const playerTraitLabel = document.getElementById('mobilePlayerTrait');
+  const enemyPortrait = document.getElementById('mobileEnemyPortrait');
+  const enemyTrait = Array.isArray(enemy.trait) ? enemy.trait.join(' / ') : enemy.trait || '';
+  const enemyTraitLabel = document.getElementById('mobileEnemyTrait');
+  if (playerPortrait.src !== player.img.idle.src) playerPortrait.src = player.img.idle.src;
+  if (playerPortrait.alt !== player.name) playerPortrait.alt = player.name;
+  if (playerTraitLabel.textContent !== playerTrait) playerTraitLabel.textContent = playerTrait;
+  if (enemyPortrait.src !== enemy.img.idle.src) enemyPortrait.src = enemy.img.idle.src;
+  if (enemyPortrait.alt !== enemy.name) enemyPortrait.alt = enemy.name;
+  if (enemyTraitLabel.textContent !== enemyTrait) enemyTraitLabel.textContent = enemyTrait;
+  document.getElementById('mobileEnemyCard').hidden = storyMode || sel.bots === 0;
+  mobileEnemySelect.disabled = sel.bots === 0;
+  document.getElementById('mobileDifficulty').closest('.mobile-setting').hidden = storyMode;
+  document.getElementById('mobileEnemyCount').closest('.mobile-setting').hidden = storyMode;
+  document.getElementById('mobileFreePlay').classList.toggle('selected', !storyMode);
+  document.getElementById('mobileStoryMode').classList.toggle('selected', storyMode);
+  document.getElementById('mobileStart').textContent = storyMode ? 'START STORY' : 'START FIGHT';
+  document.getElementById('mobilePowerups').checked = sel.powerups;
+  document.getElementById('mobileMusic').checked = sel.music;
+  const guest = onlineSession && onlineSession.role === 'guest';
+  mobileMenu.querySelectorAll('button, select, input').forEach(control => { control.disabled = !!guest; });
+  document.getElementById('mobileMenuStatus').textContent = guest
+    ? 'Waiting for the host to choose settings and start the match.'
+    : storyMode ? 'Story mode chooses its opponents and difficulty for each chapter.' : '';
+}
+mobilePlayerSelect.addEventListener('change', () => {
+  const index = Number(mobilePlayerSelect.value);
+  if (!CHARS[index] || (CHARS[index].unlockRequired && !isCharacterUnlocked(CHARS[index]))) return;
+  sel.p = index;
+  sel.allySlot = 0;
+});
+mobileEnemySelect.addEventListener('change', () => {
+  const index = Number(mobileEnemySelect.value);
+  if (!CHARS[index] || (CHARS[index].unlockRequired && !isCharacterUnlocked(CHARS[index]))) return;
+  sel.botSlot = 0;
+  sel.e[0] = index;
+});
+mobileDifficultySelect.addEventListener('change', () => { sel.lvl = Number(mobileDifficultySelect.value); });
+mobileEnemyCountSelect.addEventListener('change', () => {
+  sel.bots = Number(mobileEnemyCountSelect.value);
+  sel.botSlot = sel.bots === 0 ? 0 : Math.min(sel.botSlot, sel.bots - 1);
+});
+mobileTeammateCountSelect.addEventListener('change', () => {
+  sel.teammates = Number(mobileTeammateCountSelect.value);
+  sel.allySlot = Math.min(sel.allySlot, sel.teammates);
+});
+mobileMapSizeSelect.addEventListener('change', () => { sel.mapSize = Number(mobileMapSizeSelect.value); });
+mobileLivesSelect.addEventListener('change', () => { sel.lives = Number(mobileLivesSelect.value); });
+document.getElementById('mobilePowerups').addEventListener('change', event => { sel.powerups = event.target.checked; });
+document.getElementById('mobileMusic').addEventListener('change', event => {
+  sel.music = event.target.checked;
+  if (sel.music) startMenuMusic();
+  else stopGameMusic();
+});
+document.getElementById('mobileFreePlay').addEventListener('click', () => {
+  if (storyMode) toggleStoryMode();
+});
+document.getElementById('mobileStoryMode').addEventListener('click', () => {
+  if (!storyMode) toggleStoryMode();
+});
+document.getElementById('mobileStart').addEventListener('click', startMatch);
+document.getElementById('mobileTutorial').addEventListener('click', startTutorial);
+document.getElementById('mobileShop').addEventListener('click', () => {
+  shopOpen = true;
+  shopMessage = '';
+});
+document.getElementById('mobileShopBack').addEventListener('click', () => { shopOpen = false; });
+let mobileJoystickPointerId = null, mobileJoystickJumping = false;
+let mobileBlockPointerId = null, mobileBlockButton = null;
+function setMobileMovement(left, right, down) {
+  if (onlineSession && onlineSession.role === 'guest' && state === 'game') {
+    Object.assign(onlineSession.inputState, { left, right, down });
+  } else {
+    keys.a = left;
+    keys.d = right;
+    keys.s = down;
+  }
+}
+function mobileJump() {
+  if (state !== 'game' || over || countdownFrames > 0 || !P) return;
+  if (onlineSession && onlineSession.role === 'guest') onlineSession.inputState.jump++;
+  else jump(P);
+}
+function resetMobileJoystick() {
+  mobileJoystickPointerId = null;
+  mobileJoystickJumping = false;
+  mobileJoystickKnob.style.left = '50%';
+  mobileJoystickKnob.style.top = '50%';
+  mobileJoystickKnob.style.transform = 'translate(-50%,-50%)';
+  setMobileMovement(false, false, false);
+}
+function updateMobileJoystick(event) {
+  const rect = mobileJoystick.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
+  let dx = event.clientX - centerX, dy = event.clientY - centerY;
+  const maxOffset = rect.width * 0.28;
+  const length = Math.hypot(dx, dy);
+  if (length > maxOffset) { dx *= maxOffset / length; dy *= maxOffset / length; }
+  mobileJoystickKnob.style.left = 'calc(50% + ' + dx + 'px)';
+  mobileJoystickKnob.style.top = 'calc(50% + ' + dy + 'px)';
+  mobileJoystickKnob.style.transform = 'translate(-50%,-50%)';
+  const nx = dx / maxOffset, ny = dy / maxOffset;
+  setMobileMovement(nx < -0.28, nx > 0.28, ny > 0.35);
+  const jumping = ny < -0.4;
+  if (jumping && !mobileJoystickJumping) mobileJump();
+  mobileJoystickJumping = jumping;
+}
+mobileJoystick.addEventListener('pointerdown', event => {
+  if (state !== 'game' || over || mobileJoystickPointerId !== null) return;
+  event.preventDefault();
+  mobileJoystickPointerId = event.pointerId;
+  mobileJoystick.setPointerCapture(event.pointerId);
+  updateMobileJoystick(event);
+});
+mobileJoystick.addEventListener('pointermove', event => {
+  if (event.pointerId === mobileJoystickPointerId) {
+    event.preventDefault();
+    updateMobileJoystick(event);
+  }
+});
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type =>
+  mobileJoystick.addEventListener(type, event => {
+    if (event.pointerId === mobileJoystickPointerId) resetMobileJoystick();
+  }));
+document.querySelectorAll('.mobile-action').forEach(button => {
+  button.addEventListener('pointerdown', event => {
+    if (state !== 'game' || over) return;
+    event.preventDefault();
+    const action = button.dataset.mobileAction;
+    if (action === 'block') {
+      mobileBlockPointerId = event.pointerId;
+      mobileBlockButton = button;
+      button.classList.add('pressed');
+      button.setPointerCapture(event.pointerId);
+      if (onlineSession && onlineSession.role === 'guest') onlineSession.inputState.block = true;
+      else keys.x = true;
+    } else if (countdownFrames <= 0) {
+      if (onlineSession && onlineSession.role === 'guest') {
+        const input = onlineSession.inputState;
+        if (action === 'dash') input.dash++;
+        else if (action === 'hit') input.attack++;
+        else if (action === 'super') input[P.ch.teleport ? 'teleport' : 'super']++;
+      } else if (action === 'dash') dash(P);
+      else if (action === 'hit') m1(P, P.face);
+      else if (action === 'super') superAtk(P);
+    }
+  });
+});
+function releaseMobileBlock(event) {
+  if (event.pointerId !== mobileBlockPointerId) return;
+  mobileBlockPointerId = null;
+  if (mobileBlockButton) mobileBlockButton.classList.remove('pressed');
+  mobileBlockButton = null;
+  if (onlineSession && onlineSession.role === 'guest') onlineSession.inputState.block = false;
+  else keys.x = false;
+}
+window.addEventListener('pointerup', releaseMobileBlock);
+window.addEventListener('pointercancel', releaseMobileBlock);
+function clearMobileInputs() {
+  resetMobileJoystick();
+  if (mobileBlockButton) mobileBlockButton.classList.remove('pressed');
+  mobileBlockPointerId = null;
+  mobileBlockButton = null;
+  if (onlineSession && onlineSession.role === 'guest') onlineSession.inputState.block = false;
+  else keys.x = false;
+}
+window.addEventListener('blur', clearMobileInputs);
+document.getElementById('mobileStop').addEventListener('click', stopBattle);
+function stopBattle() {
+  if (state !== 'game') return;
+  clearMobileInputs();
+  exitBattleFullscreen();
+  if (onlineSession && onlineSession.role === 'guest') {
+    closeOnlineSession();
+    state = 'menu';
+    reset();
+    setFriendStatus('Left the friend room.');
+    return;
+  }
+  endTutorial();
+  state = 'menu';
+  notifyFriendMenu();
+  countdownFrames = 0;
+  if (sel.music) startMenuMusic();
+  else stopGameMusic();
+}
 addEventListener('keydown', e => {
   const k = ARROW_KEYS[e.key.toLowerCase()] || e.key.toLowerCase();
   if (e.key === ' ' || ARROW_KEYS[e.key.toLowerCase()]) e.preventDefault();
@@ -2525,10 +2993,7 @@ addEventListener('keydown', e => {
     e.preventDefault();
     const input = onlineSession.inputState;
     if (k === 'escape') {
-      closeOnlineSession(true);
-      state = 'menu';
-      reset();
-      setFriendStatus('Left the friend room.');
+      stopBattle();
     } else if (k === 'a' || k === 'd' || k === 's') {
       input[k === 'a' ? 'left' : k === 'd' ? 'right' : 'down'] = true;
     } else if (k === 'x') input.block = true;
@@ -2544,12 +3009,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (k === 'escape') {
-    endTutorial();
-    state = 'menu';
-    notifyFriendMenu();
-    countdownFrames = 0;
-    if (sel.music) startMenuMusic();
-    else stopGameMusic();
+    stopBattle();
     return;
   }
   if (countdownFrames > 0) return;
@@ -2669,6 +3129,7 @@ cv.addEventListener('mousedown', e => {
       if (b.act === 'again') startMatch();
       else {
         state = 'menu';
+        exitBattleFullscreen();
         notifyFriendMenu();
         if (sel.music) startMenuMusic();
         else stopGameMusic();
@@ -4204,6 +4665,8 @@ function superBar() {
 
 let friendSnapshotFrame = 0;
 function loop() {
+  syncMobileMenu();
+  mobileControls.classList.toggle('game-active', mobileTouchAvailable && state === 'game' && !over);
   ctx.clearRect(0, 0, cv.width, cv.height);
   if (state === 'menu') { drawMenu(); requestAnimationFrame(loop); return; }
   if (battleEndEffect) battleEndEffect.elapsed++;
