@@ -1264,10 +1264,7 @@ function makeSnowflakes() {
     drift:Math.random() * Math.PI * 2,
   })) : [];
 }
-function drawSnowfall() {
-  if (!snowflakes.length) return;
-  ctx.save();
-  ctx.fillStyle = '#fff';
+function updateSnowfall() {
   for (const flake of snowflakes) {
     flake.y += flake.speed;
     flake.x += Math.sin(flake.y * 0.015 + flake.drift) * 0.65;
@@ -1277,6 +1274,13 @@ function drawSnowfall() {
     }
     if (flake.x < 0) flake.x += cv.width;
     else if (flake.x > cv.width) flake.x -= cv.width;
+  }
+}
+function drawSnowfall() {
+  if (!snowflakes.length) return;
+  ctx.save();
+  ctx.fillStyle = '#fff';
+  for (const flake of snowflakes) {
     ctx.globalAlpha = 0.5 + flake.size * 0.16;
     ctx.beginPath();
     ctx.arc(flake.x, flake.y, flake.size, 0, Math.PI * 2);
@@ -4663,12 +4667,9 @@ function superBar() {
   ctx.fillText(superLabel + controlLabel, x + w/2, y + 17);
 }
 
-let friendSnapshotFrame = 0;
-function loop() {
-  syncMobileMenu();
-  mobileControls.classList.toggle('game-active', mobileTouchAvailable && state === 'game' && !over);
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  if (state === 'menu') { drawMenu(); requestAnimationFrame(loop); return; }
+const GAME_FRAME_MS = 1000 / 60, MAX_CATCH_UP_STEPS = 6;
+let friendSnapshotFrame = 0, previousLoopTimestamp = null, gameFrameAccumulator = 0;
+function advanceBattleFrame() {
   if (battleEndEffect) battleEndEffect.elapsed++;
   const countdownAtFrame = countdownFrames;
   const cutsceneFighter = screenSuperFighter();
@@ -4745,7 +4746,37 @@ function loop() {
     }
     if (over) stopGameMusic();
   }
+  updateSnowfall();
   updateEffects();
+  if (peacefulMarker && --peacefulMarker.life <= 0) peacefulMarker = null;
+  if (over) endScreenFade = Math.min(1, endScreenFade + 1 / 30);
+  return countdownAtFrame;
+}
+function loop(timestamp = performance.now()) {
+  const elapsed = previousLoopTimestamp === null ? 0
+    : Math.min(GAME_FRAME_MS * MAX_CATCH_UP_STEPS, Math.max(0, timestamp - previousLoopTimestamp));
+  previousLoopTimestamp = timestamp;
+  gameFrameAccumulator = Math.min(GAME_FRAME_MS * MAX_CATCH_UP_STEPS, gameFrameAccumulator + elapsed);
+  syncMobileMenu();
+  mobileControls.classList.toggle('game-active', mobileTouchAvailable && state === 'game' && !over);
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (state === 'menu') {
+    gameFrameAccumulator = 0;
+    drawMenu();
+    requestAnimationFrame(loop);
+    return;
+  }
+  let countdownAtFrame = countdownFrames, sendFriendSnapshot = false, catchUpSteps = 0;
+  while (gameFrameAccumulator >= GAME_FRAME_MS && catchUpSteps < MAX_CATCH_UP_STEPS) {
+    countdownAtFrame = advanceBattleFrame();
+    gameFrameAccumulator -= GAME_FRAME_MS;
+    catchUpSteps++;
+    if (++friendSnapshotFrame % 2 === 0) sendFriendSnapshot = true;
+    if (state !== 'game') {
+      gameFrameAccumulator = 0;
+      break;
+    }
+  }
   ctx.save();
   if (screenShakeEnabled && cameraShake > 0) {
     ctx.translate(
@@ -4787,17 +4818,14 @@ function loop() {
   }
   if (peacefulMarker && state === 'game') {
     const m = peacefulMarker;
-    if (--m.life <= 0) peacefulMarker = null;
-    else {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, m.life / 30);
-      ctx.strokeStyle = '#ff9cf2';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(m.x, m.y, 10 + (90 - m.life) * 0.25, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, m.life / 30);
+    ctx.strokeStyle = '#ff9cf2';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, 10 + (90 - m.life) * 0.25, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
   ctx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -4892,7 +4920,6 @@ function loop() {
   if (tutorial && tutorial.fade > 0) drawTutorialFade();
   if (loaded < totalImgs) { ctx.fillStyle = '#fff'; ctx.fillText('Loading...', 500, 300); }
   if (over) {
-    endScreenFade = Math.min(1, endScreenFade + 1 / 30);
     ctx.save();
     ctx.globalAlpha = endScreenFade;
     ctx.fillStyle = 'rgba(5,4,10,0.82)';
@@ -4976,7 +5003,7 @@ function loop() {
     ctx.textAlign = 'center';
     ctx.fillText(musicPlaybackError, cv.width / 2, 80);
   }
-  if (++friendSnapshotFrame % 2 === 0) publishFriendSnapshot();
+  if (sendFriendSnapshot) publishFriendSnapshot();
   requestAnimationFrame(loop);
 }
 loop();
